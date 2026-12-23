@@ -1,5 +1,9 @@
 ﻿# Hesap Makinesi
 
+[![Latest release](https://img.shields.io/github/v/release/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/DiyarBatur/hesap-makinesi/total?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases)
+[![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
+
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
 The interface is in Turkish. Version 0.2 adds square root, square and
 percentage to the four basic operations.
