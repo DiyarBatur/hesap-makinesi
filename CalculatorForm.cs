@@ -15,7 +15,7 @@ namespace Calculator
         public CalculatorForm()
         {
             Text = "Hesap Makinesi";
-            ClientSize = new Size(368, 562);
+            ClientSize = new Size(368, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -23,13 +23,14 @@ namespace Calculator
             BackColor = Color.FromArgb(18, 24, 36);
             ForeColor = Color.White;
 
-            AddLabel(new Label(), "DÖRT İŞLEM", 22, 18, 200, 24, 11, mint, ContentAlignment.MiddleLeft);
-            AddLabel(new Label(), "v0.1", 230, 18, 114, 24, 10, Color.LightSteelBlue, ContentAlignment.MiddleRight);
+            AddLabel(new Label(), "HESAP MAKİNESİ", 22, 18, 200, 24, 11, mint, ContentAlignment.MiddleLeft);
+            AddLabel(new Label(), "v0.2", 230, 18, 114, 24, 10, Color.LightSteelBlue, ContentAlignment.MiddleRight);
             AddLabel(history, "", 20, 54, 328, 30, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
             AddLabel(result, "0", 17, 85, 330, 72, 38, Color.White, ContentAlignment.MiddleRight);
 
             string[] keys = {
-                "C", "⌫", "÷",
+                "C", "⌫",
+                "√", "x²", "%", "÷",
                 "7", "8", "9", "×",
                 "4", "5", "6", "−",
                 "1", "2", "3", "+",
@@ -38,13 +39,19 @@ namespace Calculator
             int cell = 0;
             foreach (string key in keys)
             {
-                int span = key == "C" || key == "0" ? 2 : 1;
+                int span = key == "C" || key == "⌫" || key == "0" ? 2 : 1;
                 var button = new KeyButton();
                 button.Text = key;
                 button.AccessibleName = key == "⌫" ? "Son rakamı sil" : key == "C" ? "Temizle" : key;
-                button.SetBounds(20 + cell % 4 * 84, 168 + cell / 4 * 76, span * 84 - 8, 66);
+                button.SetBounds(20 + cell % 4 * 84, 168 + cell / 4 * 68, span * 84 - 8, 60);
                 button.Font = new Font(key == "⌫" ? "Segoe UI Symbol" : "Segoe UI", 19);
                 button.Fill = Color.FromArgb(36, 46, 64);
+                if (cell >= 4 && cell < 7)
+                {
+                    button.Fill = Color.FromArgb(48, 55, 82);
+                    button.ForeColor = Color.FromArgb(194, 201, 255);
+                    button.AccessibleName = key == "√" ? "Karekök" : key == "x²" ? "Kare" : "Yüzde";
+                }
                 if (cell % 4 == 3)
                 {
                     button.Fill = Color.FromArgb(30, 66, 69);
@@ -111,6 +118,9 @@ namespace Calculator
             if (msg.Msg == WM_CHAR)
             {
                 char ch = (char)msg.WParam.ToInt32();
+                if (ch == 'r' || ch == 'R') { HandleInput("√"); return true; }
+                if (ch == 's' || ch == 'S') { HandleInput("x²"); return true; }
+                if (ch == '%') { HandleInput("%"); return true; }
                 int index = "0123456789.,+-*/=cC".IndexOf(ch);
                 if (index >= 0)
                 {

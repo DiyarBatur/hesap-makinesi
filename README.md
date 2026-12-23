@@ -1,10 +1,10 @@
-﻿# Dört İşlem
+﻿# Hesap Makinesi
 
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
-The interface is in Turkish. Version 0.1 supports addition, subtraction,
-multiplication and division.
+The interface is in Turkish. Version 0.2 adds square root, square and
+percentage to the four basic operations.
 
-![Calculator displaying 17 + 8 = 25](docs/calculator.png)
+![Calculator displaying the square root of 144](docs/calculator.png)
 
 ## Run on Windows
 
@@ -18,6 +18,21 @@ bin\Calculator.exe
 The script uses the .NET Framework C# compiler installed with Windows.
 Alternatively, open Calculator.csproj in Visual Studio with the .NET desktop
 workload and the .NET Framework 4.8 targeting pack.
+
+## New in v0.2
+
+| Key | Keyboard | Example | Result |
+| --- | --- | --- | --- |
+| √ | R | 144 √ | 12 |
+| x² | S | 1,5 x² | 2,25 |
+| % | % | 10 % | 0,1 |
+| % | % | 200 + 10 % = | 220 |
+| % | % | 200 × 10 % = | 20 |
+
+For addition and subtraction, the percentage is relative to the first number.
+For multiplication and division, the second number is divided by 100.
+Square roots use Math.Sqrt with double precision. Negative inputs show an error.
+A digit entered after a unary operation replaces the displayed result.
 
 ## Controls
 
