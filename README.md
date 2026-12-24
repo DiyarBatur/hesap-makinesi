@@ -1,16 +1,18 @@
-# Hesap Makinesi · Scientific Calculator
+# Kiraz · Scientific Calculator
 
 [![Latest release](https://img.shields.io/github/v/release/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases/latest)
 [![Total downloads](https://img.shields.io/github/downloads/DiyarBatur/hesap-makinesi/total?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases)
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
-A Turkish Windows calculator with an editable expression line, live results and a separate classic keypad.
+A cherry-themed Turkish Windows calculator with an editable expression line, live results and a separate classic keypad.
 
-[Download Calculator.exe](https://github.com/DiyarBatur/hesap-makinesi/releases/download/v2.0.0/Calculator.exe) · [Release notes](https://github.com/DiyarBatur/hesap-makinesi/releases/tag/v2.0.0)
+[Download Kiraz.exe](https://github.com/DiyarBatur/hesap-makinesi/releases/download/kiraz-v2.0.0/Kiraz.exe) · [Release notes](https://github.com/DiyarBatur/hesap-makinesi/releases/tag/kiraz-v2.0.0)
 
 Run the EXE on Windows with .NET Framework 4.8 or 4.8.1. No installer is required.
 
-<img src="docs/scientific.png" alt="Scientific keypad" width="43%"> <img src="docs/scientific-light.png" alt="Light theme and calculation history" width="55%">
+<img src="docs/scientific-light.png" alt="Kiraz keypad" width="43%"> <img src="docs/scientific.png" alt="Night theme and calculation history" width="55%">
+
+Use **Gece** and **Gündüz** to switch palettes. Tap the heart for a small greeting.
 
 ## Try it
 

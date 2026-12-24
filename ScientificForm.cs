@@ -30,14 +30,21 @@ namespace Calculator
 
         public ScientificForm()
         {
-            Text = "Hesap Makinesi  •  Bilimsel v2.0.0";
+            Text = "Kiraz  •  Bilimsel v2.0.0";
             ClientSize = new Size(674, 572);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ShowIcon = false;
+            Icon = Icon.ExtractAssociatedIcon(typeof(ScientificForm).Assembly.Location);
+            light = true;
+            var logo = new CherryMark();
+            logo.SetBounds(18, 6, 44, 44);
+            Controls.Add(logo);
             DoubleBuffered = true;
-            AddLabel(heading, "BİLİMSEL", 22, 14, 130, 34, 12);
+            AddLabel(heading, "Kiraz", 64, 7, 90, 42, 12);
+            heading.Font = new Font("Georgia", 20, FontStyle.Bold | FontStyle.Italic);
+            AddKey("♥", 301, 14, 56, 34, 14);
+            Controls["♥"].AccessibleName = "Sana bir not";
             AddKey("DEG", 158, 14, 64, 34, 10);
             AddKey("RAD", 224, 14, 64, 34, 10);
             AddKey("Klasik", 370, 14, 80, 34, 10);
@@ -93,6 +100,8 @@ namespace Calculator
                 AddKey(keys[i], 20 + i%7*91, 234 + i/7*64, 87, 59, keys[i].Length > 1 ? 15 : 19);
 
             AddLabel(historyTitle, "İŞLEM GEÇMİŞİ", 685, 14, 250, 34, 11);
+            historyTitle.Font = new Font("Georgia", 14, FontStyle.Italic);
+            historyTitle.Text = "İşlem geçmişi";
             history.SetBounds(686, 60, 255, 438);
             history.Name = "History";
             history.IntegralHeight = false;
@@ -139,18 +148,18 @@ namespace Calculator
 
         private void PaintTheme()
         {
-            BackColor = light ? Color.FromArgb(232,238,245) : Color.FromArgb(17,24,37);
-            ink = light ? Color.FromArgb(21,32,52) : Color.White;
-            muted = light ? Color.FromArgb(60,79,110) : Color.LightSteelBlue;
-            accent = light ? Color.Teal : Color.FromArgb(115,235,201);
-            Color normal = light ? Color.White : Color.FromArgb(37,47,65);
-            Color science = light ? Color.FromArgb(218,225,251) : Color.FromArgb(47,56,83);
-            Color action = light ? Color.FromArgb(196,235,228) : Color.FromArgb(29,66,70);
-            screen.BackColor = editor.BackColor = history.BackColor = light ? Color.White : Color.FromArgb(25,34,51);
+            BackColor = light ? Artwork.Ink("FFDFEB") : Artwork.Ink("30162A");
+            ink = light ? Artwork.Ink("542239") : Color.White;
+            muted = light ? Artwork.Ink("86435F") : Artwork.Ink("EAB9D5");
+            accent = light ? Artwork.Ink("BA1955") : Artwork.Ink("FF98BF");
+            Color normal = light ? Color.White : Artwork.Ink("56304B");
+            Color science = light ? Artwork.Ink("F7C5DE") : Artwork.Ink("733A60");
+            Color action = light ? Artwork.Ink("FFB0CE") : Artwork.Ink("7A2C54");
+            screen.BackColor = editor.BackColor = history.BackColor = light ? Artwork.Ink("FFFAFC") : Artwork.Ink("36182C");
             editor.ForeColor = history.ForeColor = ink;
             heading.ForeColor = historyTitle.ForeColor = accent;
             memoryText.ForeColor = empty.ForeColor = muted;
-            theme.Text = light ? "Koyu tema" : "Açık tema";
+            theme.Text = light ? "Gece" : "Gündüz";
             foreach (Control control in Controls)
             {
                 var b = control as KeyButton;
@@ -160,11 +169,12 @@ namespace Calculator
                 if (b.Top >= 234 && (b.Left < 292 || b.Top == 234))
                 {
                     b.Fill = science;
-                    b.ForeColor = light ? Color.MidnightBlue : Color.FromArgb(202,211,255);
+                    b.ForeColor = light ? Artwork.Ink("772051") : Artwork.Ink("FFE1F2");
                 }
                 if ("+−×÷".Contains(b.Text)) { b.Fill = action; b.ForeColor = accent; }
                 if (b.Text == "=" || b.Text == (degrees ? "DEG" : "RAD"))
                 { b.Fill = accent; b.ForeColor = light ? Color.White : BackColor; }
+                if (b.Text == "♥" || b.Text.StartsWith("M")) b.ForeColor = accent;
                 if (b.Text == "C") b.ForeColor = light ? Color.Firebrick : Color.LightSalmon;
             }
             Invalidate(true);
@@ -176,7 +186,7 @@ namespace Calculator
             var item = (Entry)history.Items[e.Index];
             var row = e.Bounds;
             bool selected = (e.State & DrawItemState.Selected) != 0;
-            using (var brush = new SolidBrush(selected ? (light ? Color.Lavender : Color.FromArgb(45,55,76)) : history.BackColor))
+            using (var brush = new SolidBrush(selected ? (light ? Artwork.Ink("FFD5E5") : Artwork.Ink("68334E")) : history.BackColor))
                 e.Graphics.FillRectangle(brush, row);
             var flags = TextFormatFlags.Right | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
             using (var small = new Font("Segoe UI", 10))
@@ -287,6 +297,7 @@ namespace Calculator
             editor.Focus();
             switch (key)
             {
+                case "♥": CalculatorForm.ShowNote(this,accent); return;
                 case "Klasik": new CalculatorForm().Show(this); return;
                 case "Açık tema": PaintThemeAfterToggle(); return;
                 case "Geçmiş": ClientSize = new Size(ClientSize.Width == 674 ? 960 : 674, 572); return;

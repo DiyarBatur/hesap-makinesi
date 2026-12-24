@@ -128,6 +128,15 @@ class Tests
             form.Location = new Point(-3000,-3000);
             form.ShowInTaskbar = false;
             form.Show();
+            bool noteSeen = false;
+            form.BeginInvoke(new Action(delegate {
+                var popup = form.OwnedForms[0];
+                foreach (Control child in popup.Controls)
+                    if (child.Text == "İyi ki varsın!") noteSeen = true;
+                popup.Close();
+            }));
+            PressButton(form, "♥");
+            if (!noteSeen) throw new Exception("Kiraz message");
             if (!form.Text.EndsWith("v2.0.0")) throw new Exception("Scientific version");
             var edit = (TextBox)form.Controls.Find("Expression",true)[0];
             var output = form.Controls.Find("Result",true)[0];
@@ -147,7 +156,7 @@ class Tests
                 image.Save("bin/scientific.png");
             }
             PressButton(form,"Geçmiş");
-            PressButton(form,"Açık tema");
+            PressButton(form,"Gece");
             using (var image = new Bitmap(form.Width, form.Height))
             {
                 form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));

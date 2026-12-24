@@ -12,6 +12,7 @@ namespace Calculator
         private readonly Label result = new Label();
         private readonly Label expression = new Label();
         private readonly ListBox historyList = new ListBox();
+        private readonly CherryMark cherry = new CherryMark();
         private readonly Label emptyHistory = new Label();
         private readonly KeyButton clearHistory = new KeyButton();
         private readonly Label title = new Label(), historyTitle = new Label();
@@ -22,25 +23,35 @@ namespace Calculator
 
         public CalculatorForm()
         {
-            Text = "Hesap Makinesi v" + typeof(CalculatorForm).Assembly.GetName().Version.ToString(3);
+            Text = "Kiraz  •  Hesap Makinesi  v" + typeof(CalculatorForm).Assembly.GetName().Version.ToString(3);
             ClientSize = new Size(660, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ShowIcon = false;
+            Icon = Icon.ExtractAssociatedIcon(typeof(CalculatorForm).Assembly.Location);
+            DoubleBuffered = true;
+            var logo = new CherryMark();
+            logo.SetBounds(18, 6, 44, 44);
+            Controls.Add(logo);
 
-            AddLabel(title, "HESAP MAKİNESİ", 20, 18, 148, 24, 11, Color.White, ContentAlignment.MiddleLeft);
+            AddLabel(title, "Kiraz", 66, 7, 100, 42, 11, Color.White, ContentAlignment.MiddleLeft);
+            title.Font = new Font("Georgia", 21, FontStyle.Italic | FontStyle.Bold);
             theme.Name = "ToggleTheme";
             theme.SetBounds(168, 13, 90, 34);
             theme.Font = new Font("Segoe UI", 10);
             theme.Click += delegate { ApplyTheme(!light); };
             Controls.Add(theme);
             CreateHistoryPanel();
-            AddLabel(expression, "", 20, 49, 328, 28, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
-            AddLabel(result, "0", 17, 77, 330, 66, 38, Color.White, ContentAlignment.MiddleRight);
+            AddLabel(expression, "", 34, 59, 300, 25, 14, Artwork.Ink("EAB9D5"), ContentAlignment.MiddleRight);
+            AddLabel(result, "0", 33, 84, 302, 56, 38, Color.White, ContentAlignment.MiddleRight);
 
             memoryLabel.Name = "MemoryValue";
-            AddLabel(memoryLabel, "Hafıza boş", 20, 142, 328, 22, 10, muted, ContentAlignment.MiddleLeft);
+            AddLabel(memoryLabel, "Hafıza boş", 35, 139, 253, 21, 9, muted, ContentAlignment.MiddleLeft);
+            var note = new KeyButton { Name = "Gift", Text = "♥", AccessibleName = "Sana bir not" };
+            note.SetBounds(295, 140, 42, 21);
+            note.Font = new Font("Segoe UI Symbol", 11);
+            note.Click += delegate { ShowNote(this, accent); };
+            Controls.Add(note);
             string[] memoryKeys = { "MC", "MR", "M+", "M−" };
             string[] names = { "Hafızayı temizle", "Hafızayı getir", "Hafızaya ekle", "Hafızadan çıkar" };
             for (int i = 0; i < memoryKeys.Length; i++)
@@ -75,24 +86,72 @@ namespace Calculator
                 Controls.Add(button);
                 cell += span;
             }
-            ApplyTheme(false);
+            ApplyTheme(true);
+        }
+
+        private Color displayFill;
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var card = Artwork.Round(20, 54, 328, 110, 20))
+            using (var fill = new SolidBrush(displayFill))
+            using (var pen = new Pen(light ? Artwork.Ink("F5B6CD") : Artwork.Ink("80405E")))
+            {
+                g.FillPath(fill, card);
+                g.DrawPath(pen, card);
+            }
+        }
+
+        internal static void ShowNote(Form owner, Color accent)
+        {
+            using (var popup = new Form())
+            {
+                popup.Text = "Kiraz";
+                popup.ClientSize = new Size(368, 256);
+                popup.StartPosition = FormStartPosition.CenterParent;
+                popup.FormBorderStyle = FormBorderStyle.FixedDialog;
+                popup.MaximizeBox = popup.MinimizeBox = popup.ShowInTaskbar = false;
+                popup.Icon = owner.Icon;
+                popup.BackColor = owner.BackColor;
+                var logo = new CherryMark();
+                logo.SetBounds(137, 20, 94, 94);
+                popup.Controls.Add(logo);
+                var message = new Label { Text = "İyi ki varsın!", ForeColor = accent,
+                    Font = new Font("Georgia", 20, FontStyle.Italic | FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter };
+                message.SetBounds(4, 119, 360, 50);
+                popup.Controls.Add(message);
+                var ok = new KeyButton { Text = "♥", ForeColor = owner.BackColor, Fill = accent,
+                    Font = new Font("Segoe UI Symbol", 16), DialogResult = DialogResult.OK,
+                    AccessibleName = "Kapat" };
+                ok.SetBounds(135, 188, 98, 44);
+                popup.Controls.Add(ok);
+                popup.AcceptButton = popup.CancelButton = ok;
+                popup.ShowDialog(owner);
+            }
         }
 
         private void ApplyTheme(bool useLight)
         {
             light = useLight;
-            BackColor = light ? Color.FromArgb(230, 236, 245) : Color.FromArgb(18, 24, 36);
-            ForeColor = light ? Color.FromArgb(26, 37, 58) : Color.White;
-            accent = light ? Color.FromArgb(0, 101, 86) : Color.FromArgb(113, 235, 201);
-            muted = light ? Color.FromArgb(67, 84, 110) : Color.LightSteelBlue;
-            panel.BackColor = light ? Color.FromArgb(245, 248, 253) : Color.FromArgb(24, 32, 47);
+            BackColor = light ? Artwork.Ink("FFDFEB") : Artwork.Ink("30162A");
+            ForeColor = light ? Artwork.Ink("542239") : Color.White;
+            accent = light ? Artwork.Ink("BA1955") : Artwork.Ink("FF98BF");
+            muted = light ? Artwork.Ink("86435F") : Artwork.Ink("EAB9D5");
+            panel.BackColor = light ? Artwork.Ink("FFF3F7") : Artwork.Ink("402037");
             historyList.BackColor = panel.BackColor;
             title.ForeColor = historyTitle.ForeColor = accent;
             result.ForeColor = ForeColor;
             expression.ForeColor = emptyHistory.ForeColor = muted;
             memoryLabel.ForeColor = engine.Memory.HasValue ? accent : muted;
-            theme.Text = light ? "Koyu tema" : "Açık tema";
-            Color normal = light ? Color.White : Color.FromArgb(36, 46, 64);
+            Controls["Gift"].BackColor = light ? Artwork.Ink("FFFAFC") : Artwork.Ink("321728");
+            theme.Text = light ? "Gece" : "Gündüz";
+            displayFill = light ? Artwork.Ink("FFFAFC") : Artwork.Ink("321728");
+            result.BackColor = memoryLabel.BackColor = expression.BackColor = displayFill;
+            Color normal = light ? Color.White : Artwork.Ink("56304B");
             clearHistory.Fill = normal;
             clearHistory.ForeColor = ForeColor;
 
@@ -104,15 +163,19 @@ namespace Calculator
                 button.ForeColor = ForeColor;
                 switch (button.Text)
                 {
+                    case "♥":
+                        button.Fill = light ? Artwork.Ink("FFE1EC") : Artwork.Ink("643453");
+                        button.ForeColor = accent;
+                        break;
                     case "MC": case "MR": case "M+": case "M−":
                         button.ForeColor = accent;
                         break;
                     case "√": case "x²": case "%":
-                        button.Fill = light ? Color.FromArgb(216, 222, 255) : Color.FromArgb(48, 55, 82);
-                        button.ForeColor = light ? Color.FromArgb(62, 57, 148) : Color.FromArgb(194, 201, 255);
+                        button.Fill = light ? Artwork.Ink("F7C5DE") : Artwork.Ink("733A60");
+                        button.ForeColor = light ? Artwork.Ink("772051") : Artwork.Ink("FFE1F2");
                         break;
                     case "+": case "−": case "×": case "÷":
-                        button.Fill = light ? Color.FromArgb(194, 232, 226) : Color.FromArgb(30, 66, 69);
+                        button.Fill = light ? Artwork.Ink("FFB0CE") : Artwork.Ink("7A2C54");
                         button.ForeColor = accent;
                         break;
                     case "=":
@@ -120,7 +183,7 @@ namespace Calculator
                         button.ForeColor = light ? Color.White : BackColor;
                         break;
                     case "C":
-                        button.ForeColor = light ? Color.Firebrick : Color.FromArgb(255, 158, 146);
+                        button.ForeColor = light ? Artwork.Ink("C0134A") : Color.FromArgb(255, 158, 146);
                         break;
                 }
             }
@@ -133,7 +196,7 @@ namespace Calculator
             panel.SetBounds(368, 0, 292, 594);
             Controls.Add(panel);
 
-            var toggle = new KeyButton { Name = "ToggleHistory", Text = "Gizle ›", Fill = Color.FromArgb(36, 46, 64) };
+            var toggle = new KeyButton { Name = "ToggleHistory", Text = "Gizle ›", Fill = Artwork.Ink("56304B") };
             toggle.SetBounds(264, 13, 84, 34);
             toggle.Font = new Font("Segoe UI", 10);
             toggle.AccessibleName = "İşlem geçmişini aç veya kapat";
@@ -146,7 +209,8 @@ namespace Calculator
             Controls.Add(toggle);
 
             var title = historyTitle;
-            AddLabel(title, "İŞLEM GEÇMİŞİ", 20, 18, 240, 24, 11, Color.White, ContentAlignment.MiddleLeft);
+            AddLabel(title, "İşlem geçmişi", 20, 10, 240, 38, 11, Color.White, ContentAlignment.MiddleLeft);
+            title.Font = new Font("Georgia", 15, FontStyle.Italic | FontStyle.Bold);
             panel.Controls.Add(title);
 
             historyList.Name = "HistoryList";
@@ -160,15 +224,20 @@ namespace Calculator
             historyList.DrawItem += DrawHistoryEntry;
             panel.Controls.Add(historyList);
 
-            AddLabel(emptyHistory, "Henüz işlem yok", 14, 244, 264, 48, 12,
-                Color.LightSteelBlue, ContentAlignment.MiddleCenter);
+            AddLabel(emptyHistory, "Henüz işlem yok", 14, 300, 264, 48, 12,
+                Artwork.Ink("EAB9D5"), ContentAlignment.MiddleCenter);
             panel.Controls.Add(emptyHistory);
             emptyHistory.BringToFront();
+            historyList.Hide();
+            cherry.SetBounds(101, 205, 90, 90);
+            panel.Controls.Add(cherry);
+            cherry.BringToFront();
+
 
             clearHistory.Name = "ClearHistory";
             clearHistory.Text = "Geçmişi temizle";
             clearHistory.Font = new Font("Segoe UI", 10);
-            clearHistory.Fill = Color.FromArgb(36, 46, 64);
+            clearHistory.Fill = Artwork.Ink("56304B");
             clearHistory.SetBounds(20, 536, 252, 40);
             clearHistory.Visible = false;
             clearHistory.Click += delegate
@@ -176,6 +245,8 @@ namespace Calculator
                 engine.ClearHistory();
                 historyList.Items.Clear();
                 clearHistory.Hide();
+                historyList.Hide();
+                cherry.Show();
                 emptyHistory.Show();
             };
             panel.Controls.Add(clearHistory);
@@ -187,9 +258,9 @@ namespace Calculator
             var entry = (HistoryEntry)historyList.Items[e.Index];
             var bounds = e.Bounds;
             bool selected = (e.State & DrawItemState.Selected) != 0;
-            using (var fill = new SolidBrush(selected ? (light ? Color.FromArgb(221, 230, 244) : Color.FromArgb(40, 54, 72)) : historyList.BackColor))
+            using (var fill = new SolidBrush(selected ? (light ? Artwork.Ink("FFD5E5") : Artwork.Ink("68334E")) : historyList.BackColor))
                 e.Graphics.FillRectangle(fill, bounds);
-            using (var pen = new Pen(light ? Color.FromArgb(215, 224, 237) : Color.FromArgb(48, 60, 78)))
+            using (var pen = new Pen(light ? Artwork.Ink("F2CDDB") : Artwork.Ink("60334C")))
                 e.Graphics.DrawLine(pen, 8, bounds.Bottom - 1, bounds.Right - 8, bounds.Bottom - 1);
 
             var line = new Rectangle(6, bounds.Top + 4, bounds.Width - 12, 34);
@@ -235,6 +306,8 @@ namespace Calculator
                 historyList.Items.Insert(0, engine.History[0]);
                 historyList.TopIndex = 0;
                 emptyHistory.Hide();
+                cherry.Hide();
+                historyList.Show();
                 clearHistory.Show();
             }
             FitText(expression, engine.Expression, 14);
@@ -311,18 +384,27 @@ namespace Calculator
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            e.Graphics.Clear(Parent.BackColor);
+            e.Graphics.Clear(Name == "Gift" ? BackColor : Parent.BackColor);
             Color color = down ? ControlPaint.Dark(Fill, 0.1f) : hover ? ControlPaint.Light(Fill, 0.16f) : Fill;
-            using (var path = new GraphicsPath())
+            float radius = Math.Min(18, (Height-4)/2f);
+            using (var path = Artwork.Round(1, 1, Width-2, Height-4, radius))
             using (var brush = new SolidBrush(color))
             {
-                int right = Width - 23, bottom = Height - 23;
-                path.AddArc(1, 1, 22, 22, 180, 90);
-                path.AddArc(right, 1, 22, 22, 270, 90);
-                path.AddArc(right, bottom, 22, 22, 0, 90);
-                path.AddArc(1, bottom, 22, 22, 90, 90);
-                path.CloseFigure();
+                if (!down && Text != "♥")
+                {
+                    using (var shadow = new SolidBrush(Color.FromArgb(38, 126, 23, 72)))
+                    {
+                        e.Graphics.TranslateTransform(0, 2);
+                        e.Graphics.FillPath(shadow, path);
+                        e.Graphics.TranslateTransform(0, -2);
+                    }
+                }
                 e.Graphics.FillPath(brush, path);
+                if (Text == "=")
+                {
+                    Artwork.Star(e.Graphics, 14, 15, 6, ForeColor);
+                    Artwork.Star(e.Graphics, Width-15, Height-16, 4, ForeColor);
+                }
                 if (Focused && ShowFocusCues) e.Graphics.DrawPath(SystemPens.Highlight, path);
             }
             TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, ForeColor,
