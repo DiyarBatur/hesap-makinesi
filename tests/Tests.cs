@@ -115,9 +115,26 @@ class Tests
                 form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
                 image.Save("bin/preview.png");
             }
+            var theme = (Button)form.Controls.Find("ToggleTheme", true)[0];
+            var dark = form.BackColor;
+            theme.PerformClick();
+            form.Refresh();
+            if (form.BackColor == dark || list.Items.Count != 5) throw new Exception("Light theme");
+            using (var image = new Bitmap(form.Width, form.Height))
+            {
+                form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
+                image.Save("bin/light.png");
+            }
+            CheckButtons(form, "C5+", "5");
+            toggle.PerformClick();
+            theme.PerformClick();
+            toggle.PerformClick();
+            CheckButtons(form, "3=", "8");
+            if (form.BackColor != dark || list.Items.Count != 6) throw new Exception("Dark theme");
+            Console.WriteLine("Theme tests passed.");
             ((Button)form.Controls.Find("ClearHistory", true)[0]).PerformClick();
             if (list.Items.Count != 0) throw new Exception("Clear history button");
-            CheckButtons(form, "+2=", "5,5");
+            CheckButtons(form, "+2=", "10");
             for (int i = 0; i < 10; i++) CheckButtons(form, "C1+2=", "3");
             if (list.Items.Count != 11 || list.TopIndex != 0) throw new Exception("History scrolling");
             Console.WriteLine("Button and history panel checks passed.");

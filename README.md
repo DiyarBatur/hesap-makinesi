@@ -5,9 +5,15 @@
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
-The interface is in Turkish. Version 0.3 adds a collapsible calculation history.
+The interface is in Turkish. Version 0.4 adds a light theme alongside the original dark theme.
 
-![Calculator showing five calculations in the history panel](docs/calculator.png)
+<img src="docs/calculator.png" alt="Dark theme" width="46%"> <img src="docs/light.png" alt="Light theme" width="46%">
+
+## Themes (v0.4)
+
+Click **Açık tema** or **Koyu tema**, or press **Ctrl + T**.
+Switching themes preserves the current calculation and history.
+The calculator starts in dark mode each time.
 
 ## Run on Windows
 

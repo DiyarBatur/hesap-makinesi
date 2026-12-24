@@ -13,21 +13,27 @@ namespace Calculator
         private readonly ListBox historyList = new ListBox();
         private readonly Label emptyHistory = new Label();
         private readonly KeyButton clearHistory = new KeyButton();
-        private readonly Color mint = Color.FromArgb(113, 235, 201);
+        private readonly Label title = new Label(), historyTitle = new Label();
+        private readonly Panel panel = new Panel();
+        private readonly KeyButton theme = new KeyButton();
+        private bool light;
+        private Color accent, muted;
 
         public CalculatorForm()
         {
-            Text = "Hesap Makinesi";
+            Text = "Hesap Makinesi v0.4";
             ClientSize = new Size(660, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             ShowIcon = false;
-            BackColor = Color.FromArgb(18, 24, 36);
-            ForeColor = Color.White;
 
-            AddLabel(new Label(), "HESAP MAKİNESİ", 22, 18, 156, 24, 11, mint, ContentAlignment.MiddleLeft);
-            AddLabel(new Label(), "v0.3", 174, 18, 60, 24, 10, Color.LightSteelBlue, ContentAlignment.MiddleRight);
+            AddLabel(title, "HESAP MAKİNESİ", 20, 18, 148, 24, 11, Color.White, ContentAlignment.MiddleLeft);
+            theme.Name = "ToggleTheme";
+            theme.SetBounds(168, 13, 90, 34);
+            theme.Font = new Font("Segoe UI", 10);
+            theme.Click += delegate { ApplyTheme(!light); };
+            Controls.Add(theme);
             CreateHistoryPanel();
             AddLabel(expression, "", 20, 54, 328, 30, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
             AddLabel(result, "0", 17, 85, 330, 72, 38, Color.White, ContentAlignment.MiddleRight);
@@ -49,34 +55,68 @@ namespace Calculator
                 button.AccessibleName = key == "⌫" ? "Son rakamı sil" : key == "C" ? "Temizle" : key;
                 button.SetBounds(20 + cell % 4 * 84, 168 + cell / 4 * 68, span * 84 - 8, 60);
                 button.Font = new Font(key == "⌫" ? "Segoe UI Symbol" : "Segoe UI", 19);
-                button.Fill = Color.FromArgb(36, 46, 64);
                 if (cell >= 4 && cell < 7)
-                {
-                    button.Fill = Color.FromArgb(48, 55, 82);
-                    button.ForeColor = Color.FromArgb(194, 201, 255);
                     button.AccessibleName = key == "√" ? "Karekök" : key == "x²" ? "Kare" : "Yüzde";
-                }
-                if (cell % 4 == 3)
-                {
-                    button.Fill = Color.FromArgb(30, 66, 69);
-                    button.ForeColor = mint;
-                }
-                if (key == "=") { button.Fill = mint; button.ForeColor = BackColor; }
-                if (key == "C") button.ForeColor = Color.FromArgb(255, 158, 146);
                 button.Click += delegate(object sender, EventArgs args) { HandleInput(((Button)sender).Text); };
                 Controls.Add(button);
                 cell += span;
             }
+            ApplyTheme(false);
+        }
+
+        private void ApplyTheme(bool useLight)
+        {
+            light = useLight;
+            BackColor = light ? Color.FromArgb(230, 236, 245) : Color.FromArgb(18, 24, 36);
+            ForeColor = light ? Color.FromArgb(26, 37, 58) : Color.White;
+            accent = light ? Color.FromArgb(0, 101, 86) : Color.FromArgb(113, 235, 201);
+            muted = light ? Color.FromArgb(67, 84, 110) : Color.LightSteelBlue;
+            panel.BackColor = light ? Color.FromArgb(245, 248, 253) : Color.FromArgb(24, 32, 47);
+            historyList.BackColor = panel.BackColor;
+            title.ForeColor = historyTitle.ForeColor = accent;
+            result.ForeColor = ForeColor;
+            expression.ForeColor = emptyHistory.ForeColor = muted;
+            theme.Text = light ? "Koyu tema" : "Açık tema";
+            Color normal = light ? Color.White : Color.FromArgb(36, 46, 64);
+            clearHistory.Fill = normal;
+            clearHistory.ForeColor = ForeColor;
+
+            foreach (Control control in Controls)
+            {
+                var button = control as KeyButton;
+                if (button == null) continue;
+                button.Fill = normal;
+                button.ForeColor = ForeColor;
+                switch (button.Text)
+                {
+                    case "√": case "x²": case "%":
+                        button.Fill = light ? Color.FromArgb(216, 222, 255) : Color.FromArgb(48, 55, 82);
+                        button.ForeColor = light ? Color.FromArgb(62, 57, 148) : Color.FromArgb(194, 201, 255);
+                        break;
+                    case "+": case "−": case "×": case "÷":
+                        button.Fill = light ? Color.FromArgb(194, 232, 226) : Color.FromArgb(30, 66, 69);
+                        button.ForeColor = accent;
+                        break;
+                    case "=":
+                        button.Fill = accent;
+                        button.ForeColor = light ? Color.White : BackColor;
+                        break;
+                    case "C":
+                        button.ForeColor = light ? Color.Firebrick : Color.FromArgb(255, 158, 146);
+                        break;
+                }
+            }
+            Invalidate(true);
         }
 
         private void CreateHistoryPanel()
         {
-            var panel = new Panel { BackColor = Color.FromArgb(24, 32, 47) };
+
             panel.SetBounds(368, 0, 292, 594);
             Controls.Add(panel);
 
             var toggle = new KeyButton { Name = "ToggleHistory", Text = "Gizle ›", Fill = Color.FromArgb(36, 46, 64) };
-            toggle.SetBounds(246, 13, 102, 34);
+            toggle.SetBounds(264, 13, 84, 34);
             toggle.Font = new Font("Segoe UI", 10);
             toggle.AccessibleName = "İşlem geçmişini aç veya kapat";
             toggle.Click += delegate
@@ -87,8 +127,8 @@ namespace Calculator
             };
             Controls.Add(toggle);
 
-            var title = new Label();
-            AddLabel(title, "İŞLEM GEÇMİŞİ", 20, 18, 240, 24, 11, mint, ContentAlignment.MiddleLeft);
+            var title = historyTitle;
+            AddLabel(title, "İŞLEM GEÇMİŞİ", 20, 18, 240, 24, 11, Color.White, ContentAlignment.MiddleLeft);
             panel.Controls.Add(title);
 
             historyList.Name = "HistoryList";
@@ -129,9 +169,9 @@ namespace Calculator
             var entry = (HistoryEntry)historyList.Items[e.Index];
             var bounds = e.Bounds;
             bool selected = (e.State & DrawItemState.Selected) != 0;
-            using (var fill = new SolidBrush(selected ? Color.FromArgb(40, 54, 72) : historyList.BackColor))
+            using (var fill = new SolidBrush(selected ? (light ? Color.FromArgb(221, 230, 244) : Color.FromArgb(40, 54, 72)) : historyList.BackColor))
                 e.Graphics.FillRectangle(fill, bounds);
-            using (var pen = new Pen(Color.FromArgb(48, 60, 78)))
+            using (var pen = new Pen(light ? Color.FromArgb(215, 224, 237) : Color.FromArgb(48, 60, 78)))
                 e.Graphics.DrawLine(pen, 8, bounds.Bottom - 1, bounds.Right - 8, bounds.Bottom - 1);
 
             var line = new Rectangle(6, bounds.Top + 4, bounds.Width - 12, 34);
@@ -141,7 +181,7 @@ namespace Calculator
             {
                 bool longText = TextRenderer.MeasureText(entry.Expression, regular).Width > line.Width;
                 TextRenderer.DrawText(e.Graphics, entry.Expression, longText ? font : regular,
-                    line, Color.LightSteelBlue, flags);
+                    line, muted, flags);
             }
             line.Y += 34;
             using (var large = new Font("Segoe UI", 23, GraphicsUnit.Pixel))
@@ -149,7 +189,7 @@ namespace Calculator
             {
                 bool compact = TextRenderer.MeasureText(entry.Result, large).Width > line.Width;
                 TextRenderer.DrawText(e.Graphics, entry.Result, compact ? small : large, line,
-                    e.Index == 0 ? mint : Color.White, flags);
+                    e.Index == 0 ? accent : ForeColor, flags);
             }
         }
 
@@ -198,6 +238,7 @@ namespace Calculator
         {
             switch (keyData)
             {
+                case Keys.Control | Keys.T: ApplyTheme(!light); return true;
                 case Keys.Enter: HandleInput("="); return true;
                 case Keys.Escape:
                 case Keys.Delete: HandleInput("C"); return true;
@@ -259,7 +300,7 @@ namespace Calculator
                 path.AddArc(1, bottom, 22, 22, 90, 90);
                 path.CloseFigure();
                 e.Graphics.FillPath(brush, path);
-                if (Focused && ShowFocusCues) e.Graphics.DrawPath(Pens.White, path);
+                if (Focused && ShowFocusCues) e.Graphics.DrawPath(SystemPens.Highlight, path);
             }
             TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, ForeColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
