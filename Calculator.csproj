@@ -15,6 +15,8 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
     <Compile Include="Program.cs" />
+    <Compile Include="ExpressionParser.cs" />
+    <Compile Include="ScientificForm.cs" />
     <Compile Include="CalculatorEngine.cs" />
     <Compile Include="CalculatorForm.cs" />
   </ItemGroup>

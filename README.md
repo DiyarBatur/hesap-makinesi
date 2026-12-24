@@ -1,100 +1,38 @@
-﻿# Hesap Makinesi
+# Hesap Makinesi · Scientific Calculator
 
 [![Latest release](https://img.shields.io/github/v/release/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases/latest)
 [![Total downloads](https://img.shields.io/github/downloads/DiyarBatur/hesap-makinesi/total?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/releases)
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
-A small Windows Forms calculator built with C# and .NET Framework 4.8.
-Version 1.0.0 includes a Turkish interface, calculation history, memory
-controls and light and dark themes.
+A Turkish Windows calculator with an editable expression line, live results and a separate classic keypad.
 
-[Download Calculator.exe for Windows](https://github.com/DiyarBatur/hesap-makinesi/releases/download/v1.0.0/Calculator.exe)
+[Download Calculator.exe](https://github.com/DiyarBatur/hesap-makinesi/releases/download/v2.0.0/Calculator.exe) · [Release notes](https://github.com/DiyarBatur/hesap-makinesi/releases/tag/v2.0.0)
 
-Run the downloaded file on Windows with .NET Framework 4.8 or 4.8.1.
-No installer is needed. History and memory are cleared when you close the app.
+Run the EXE on Windows with .NET Framework 4.8 or 4.8.1. No installer is required.
 
-<img src="docs/calculator.png" alt="Dark theme" width="46%"> <img src="docs/light.png" alt="Light theme" width="46%">
+<img src="docs/scientific.png" alt="Scientific keypad" width="43%"> <img src="docs/scientific-light.png" alt="Light theme and calculation history" width="55%">
 
-## Memory
+## Try it
 
-| Button | Action |
-| --- | --- |
-| M+ | Add the displayed value to memory. |
-| M− | Subtract the displayed value from memory. |
-| MR | Recall the stored value, including as the second operand. |
-| MC | Clear memory without changing the current calculation. |
+- Enter `2+3×4` for 14 or `(2+3)×4` for 20. Select part of a formula to replace it or wrap it in a function.
+- Choose **DEG** for degrees or **RAD** for radians. Try `sin(30)` in DEG or `sin(π/2)` in RAD.
+- Use `^` for powers, `!` for factorial, `log` for base 10 and `ln` for natural logarithms.
+- Press Enter or **=** to save a result. **Ans** recalls the previous answer. Double-click a **Geçmiş** entry to edit it.
+- **M+** and **M−** add to or subtract from memory. **MR** recalls the value and **MC** clears memory.
+- **Ctrl + T** changes the theme. **Klasik** opens the original left-to-right calculator with independent session history and memory.
 
-Try **25 → M+ → C → 10 → + → MR → =** to get **35**.
-The indicator distinguishes empty memory from a stored zero. Memory is local
-to the open window and survives clearing the display or history. Closing the
-window clears it. Memory actions do not create history entries.
+## Limits
 
-## Themes
+Scientific mode uses double precision and displays up to 15 significant digits. Use either a comma or a period as the decimal separator. Expressions are limited to 256 characters and factorials to integers from 0 to 170. History and memory are cleared on exit.
 
-Click **Açık tema** or **Koyu tema**, or press **Ctrl + T**.
-Switching themes preserves the current calculation and history.
-The calculator starts in dark mode each time.
+## Build and test
 
-## Build from source on Windows
-
-Open a command prompt in the project directory and run:
+Open Calculator.csproj in Visual Studio with .NET desktop development and the .NET Framework 4.8 targeting pack. Alternatively, run these commands in Command Prompt from the repository root.
 
 ```bat
 build.cmd
-bin\Calculator.exe
-```
-
-The script uses the .NET Framework C# compiler installed with Windows.
-Alternatively, open Calculator.csproj in Visual Studio with the .NET desktop
-workload and the .NET Framework 4.8 targeting pack.
-
-## Calculation history
-
-- The panel shows successful calculations with the newest result first.
-  Chained calculations include intermediate results. Errors are skipped.
-- **Gizle** hides the panel. Click **Geçmiş** to reopen it.
-  Calculations continue to be recorded while the panel is hidden.
-- **C** resets the current calculation. **Geçmişi temizle** clears only the history.
-- Closing the window discards the history. No calculations are saved to disk.
-
-## Square root, square and percentage
-
-| Key | Keyboard | Example | Result |
-| --- | --- | --- | --- |
-| √ | R | 144 √ | 12 |
-| x² | S | 1,5 x² | 2,25 |
-| % | % | 10 % | 0,1 |
-| % | % | 200 + 10 % = | 220 |
-| % | % | 200 × 10 % = | 20 |
-
-For addition and subtraction, the percentage is relative to the first number.
-For multiplication and division, the second number is divided by 100.
-Square roots use Math.Sqrt with double precision. Negative inputs show an error.
-A digit entered after a unary operation replaces the displayed result.
-
-## Controls
-
-- Use digits, +, -, *, / and Enter or =.
-- Both a comma and a period enter a decimal separator. The display uses a comma.
-- Backspace removes one digit. C, Delete or Escape clears the calculation.
-- Operations run from left to right. For example, 2 + 3 × 4 gives 20.
-- Input is limited to 15 digits per number. Division by zero and overflow
-  display a message. Start typing a new number to recover.
-
-## Code guide
-
-- Program.cs starts the application.
-- CalculatorEngine.cs stores the current calculation. Start with Calculate.
-- CalculatorForm.cs builds the interface and routes user input to the engine.
-
-## Tests
-
-After building, run these commands in Command Prompt:
-
-```bat
 "%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe" /nologo /out:bin\Tests.exe /r:bin\Calculator.exe tests\Tests.cs
 bin\Tests.exe
 ```
 
-The tests exercise arithmetic, input editing, error recovery, history, memory, theme switching and button events.
-They also render a preview to bin/preview.png.
+ScientificForm.cs handles editing and ExpressionParser.cs evaluates expressions. CalculatorForm.cs and CalculatorEngine.cs implement classic mode.

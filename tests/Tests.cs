@@ -92,9 +92,85 @@ class Tests
         throw new Exception("Button missing: " + caption);
     }
 
+    static void Expect(string expression, double expected, bool degrees = true)
+    {
+        double actual = ExpressionParser.Evaluate(expression, degrees, 8);
+        if (Math.Abs(expected - actual) > 1e-10) throw new Exception(expression + " = " + actual);
+    }
+
+    static void ScientificChecks()
+    {
+        Expect("2+3×4", 14);
+        Expect("(2+3)*4", 20);
+        Expect("2(3+4)", 14);
+        Expect("2^3^2", 512);
+        Expect("-2^2", -4);
+        Expect("2^-3", 0.125);
+        Expect("sin(30)+cos(60)", 1);
+        Expect("sin(π/2)", 1, false);
+        Expect("tan(45)", 1);
+        Expect("log(100)+ln(e)", 3);
+        Expect("5!+√(81)", 129);
+        Expect("1,2+1.3", 2.5);
+        Expect("200+10%", 220);
+        Expect("200×10%", 20);
+        Expect("Ans²", 64);
+        foreach (string bad in new [] { "sin(", "2+", "1/0", "sqrt(-1)", "tan(90)", "171!", "log(0)", "2..5" })
+        {
+            try { ExpressionParser.Evaluate(bad, true, 0); }
+            catch (FormatException) { continue; }
+            catch (ArithmeticException) { continue; }
+            throw new Exception("Accepted invalid expression: " + bad);
+        }
+        using (var form = new ScientificForm())
+        {
+            form.StartPosition = FormStartPosition.Manual;
+            form.Location = new Point(-3000,-3000);
+            form.ShowInTaskbar = false;
+            form.Show();
+            if (!form.Text.EndsWith("v2.0.0")) throw new Exception("Scientific version");
+            var edit = (TextBox)form.Controls.Find("Expression",true)[0];
+            var output = form.Controls.Find("Result",true)[0];
+            foreach (var key in new[]{"2","+","3","×","4","="}) PressButton(form,key);
+            if (output.Text != "14") throw new Exception("Keypad: " + edit.Text);
+            edit.Select(2,1);
+            edit.SelectedText = "5";
+            if (output.Text != "22") throw new Exception("Editing failed");
+            foreach (var key in new[]{"C","sin","3","0",")","+","√","8","1",")","="}) PressButton(form,key);
+            if (output.Text != "9,5") throw new Exception("Function: " + edit.Text);
+            edit.Text = "(12 + 8) × 3 + sin(30)";
+            PressButton(form,"=");
+            if (output.Text != "60,5") throw new Exception("Mixed expression");
+            using (var image = new Bitmap(form.Width, form.Height))
+            {
+                form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
+                image.Save("bin/scientific.png");
+            }
+            PressButton(form,"Geçmiş");
+            PressButton(form,"Açık tema");
+            using (var image = new Bitmap(form.Width, form.Height))
+            {
+                form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
+                image.Save("bin/scientific-light.png");
+            }
+            foreach (string k in new[]{"C","1","0","M+","C","2","+","MR","="}) PressButton(form,k);
+            if (output.Text != "12") throw new Exception("Memory");
+            foreach (string k in new[]{"Ans","×","2","="}) PressButton(form,k);
+            if (output.Text != "24") throw new Exception("Last answer");
+            foreach (string k in new[]{"C","RAD","sin","π","÷","2",")","="}) PressButton(form,k);
+            if (output.Text != "1") throw new Exception("Radians");
+            edit.Text = "2+3";
+            edit.SelectAll();
+            PressButton(form,"x²");
+            if (output.Text != "25") throw new Exception("Selected expression");
+        }
+        Console.WriteLine("Scientific tests passed.");
+    }
+
     [STAThread]
     static void Main()
     {
+        ScientificChecks();
         Check("12+7=", "19");
         Check("2−7=", "-5");
         Check("3×4=", "12");
