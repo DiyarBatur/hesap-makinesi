@@ -1,8 +1,27 @@
 ﻿using System;
 using System.Globalization;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 
 namespace Calculator
 {
+    public sealed class HistoryEntry
+    {
+        public string Expression { get; private set; }
+        public string Result { get; private set; }
+
+        public HistoryEntry(string expression, string result)
+        {
+            Expression = expression;
+            Result = result;
+        }
+
+        public override string ToString()
+        {
+            return Expression + " " + Result;
+        }
+    }
+
     // Arayüzden bağımsız hesaplama mantığı.
     public class CalculatorEngine
     {
@@ -12,12 +31,26 @@ namespace Calculator
         private bool waitingForNumber;
         private bool finished;
         private bool transformed;
+        private string operandLabel;
+        private readonly List<HistoryEntry> history = new List<HistoryEntry>();
+        public ReadOnlyCollection<HistoryEntry> History { get; private set; }
+
+        private void RecordResult()
+        {
+            history.Insert(0, new HistoryEntry(Expression, Display));
+        }
+
+        public void ClearHistory()
+        {
+            history.Clear();
+        }
 
         public string Display { get; private set; }
         public string Expression { get; private set; }
 
         public CalculatorEngine()
         {
+            History = history.AsReadOnly();
             Clear();
         }
 
@@ -29,6 +62,7 @@ namespace Calculator
             waitingForNumber = false;
             finished = false;
             transformed = false;
+            operandLabel = null;
         }
 
         public void Press(string key)
@@ -50,6 +84,7 @@ namespace Calculator
                 {
                     Display = "0";
                     transformed = false;
+                    operandLabel = null;
                 }
                 else if (!waitingForNumber)
                     Display = Display.Length > 1 ? Display.Substring(0, Display.Length - 1) : "0";
@@ -62,6 +97,7 @@ namespace Calculator
                 if (waitingForNumber || transformed) Display = "0";
                 waitingForNumber = false;
                 transformed = false;
+                operandLabel = null;
 
                 if (key == ",")
                 {
@@ -87,7 +123,7 @@ namespace Calculator
 
             if (operation != null && !waitingForNumber)
             {
-                Expression += " " + Display + " =";
+                Expression += " " + (operandLabel ?? Display) + " =";
                 try
                 {
                     current = Calculate(firstNumber, operation, current);
@@ -103,9 +139,11 @@ namespace Calculator
                     return;
                 }
                 Display = current.ToString("0.############################", Turkish);
+                RecordResult();
             }
 
             transformed = false;
+            operandLabel = null;
             firstNumber = current;
             finished = key == "=";
             waitingForNumber = !finished;
@@ -152,7 +190,16 @@ namespace Calculator
 
             Display = result.ToString("0.############################", Turkish);
             finished = operation == null;
-            if (finished) Expression = label + " =";
+            if (finished)
+            {
+                Expression = label + " =";
+                RecordResult();
+            }
+            else
+            {
+                // Örneğin 200 + 10% işleminde 20 yerine girilen yüzdeyi göster.
+                operandLabel = label;
+            }
             transformed = true;
         }
 

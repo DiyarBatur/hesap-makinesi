@@ -9,13 +9,16 @@ namespace Calculator
     {
         private readonly CalculatorEngine engine = new CalculatorEngine();
         private readonly Label result = new Label();
-        private readonly Label history = new Label();
+        private readonly Label expression = new Label();
+        private readonly ListBox historyList = new ListBox();
+        private readonly Label emptyHistory = new Label();
+        private readonly KeyButton clearHistory = new KeyButton();
         private readonly Color mint = Color.FromArgb(113, 235, 201);
 
         public CalculatorForm()
         {
             Text = "Hesap Makinesi";
-            ClientSize = new Size(368, 594);
+            ClientSize = new Size(660, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -23,9 +26,10 @@ namespace Calculator
             BackColor = Color.FromArgb(18, 24, 36);
             ForeColor = Color.White;
 
-            AddLabel(new Label(), "HESAP MAKİNESİ", 22, 18, 200, 24, 11, mint, ContentAlignment.MiddleLeft);
-            AddLabel(new Label(), "v0.2", 230, 18, 114, 24, 10, Color.LightSteelBlue, ContentAlignment.MiddleRight);
-            AddLabel(history, "", 20, 54, 328, 30, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
+            AddLabel(new Label(), "HESAP MAKİNESİ", 22, 18, 156, 24, 11, mint, ContentAlignment.MiddleLeft);
+            AddLabel(new Label(), "v0.3", 174, 18, 60, 24, 10, Color.LightSteelBlue, ContentAlignment.MiddleRight);
+            CreateHistoryPanel();
+            AddLabel(expression, "", 20, 54, 328, 30, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
             AddLabel(result, "0", 17, 85, 330, 72, 38, Color.White, ContentAlignment.MiddleRight);
 
             string[] keys = {
@@ -65,6 +69,90 @@ namespace Calculator
             }
         }
 
+        private void CreateHistoryPanel()
+        {
+            var panel = new Panel { BackColor = Color.FromArgb(24, 32, 47) };
+            panel.SetBounds(368, 0, 292, 594);
+            Controls.Add(panel);
+
+            var toggle = new KeyButton { Name = "ToggleHistory", Text = "Gizle ›", Fill = Color.FromArgb(36, 46, 64) };
+            toggle.SetBounds(246, 13, 102, 34);
+            toggle.Font = new Font("Segoe UI", 10);
+            toggle.AccessibleName = "İşlem geçmişini aç veya kapat";
+            toggle.Click += delegate
+            {
+                panel.Visible = !panel.Visible;
+                ClientSize = new Size(panel.Visible ? 660 : 368, 594);
+                toggle.Text = panel.Visible ? "Gizle ›" : "Geçmiş ‹";
+            };
+            Controls.Add(toggle);
+
+            var title = new Label();
+            AddLabel(title, "İŞLEM GEÇMİŞİ", 20, 18, 240, 24, 11, mint, ContentAlignment.MiddleLeft);
+            panel.Controls.Add(title);
+
+            historyList.Name = "HistoryList";
+            historyList.AccessibleName = "Son işlemler";
+            historyList.SetBounds(12, 56, 268, 468);
+            historyList.BorderStyle = BorderStyle.None;
+            historyList.BackColor = panel.BackColor;
+            historyList.DrawMode = DrawMode.OwnerDrawFixed;
+            historyList.ItemHeight = 78;
+            historyList.IntegralHeight = false;
+            historyList.DrawItem += DrawHistoryEntry;
+            panel.Controls.Add(historyList);
+
+            AddLabel(emptyHistory, "Henüz işlem yok", 14, 244, 264, 48, 12,
+                Color.LightSteelBlue, ContentAlignment.MiddleCenter);
+            panel.Controls.Add(emptyHistory);
+            emptyHistory.BringToFront();
+
+            clearHistory.Name = "ClearHistory";
+            clearHistory.Text = "Geçmişi temizle";
+            clearHistory.Font = new Font("Segoe UI", 10);
+            clearHistory.Fill = Color.FromArgb(36, 46, 64);
+            clearHistory.SetBounds(20, 536, 252, 40);
+            clearHistory.Visible = false;
+            clearHistory.Click += delegate
+            {
+                engine.ClearHistory();
+                historyList.Items.Clear();
+                clearHistory.Hide();
+                emptyHistory.Show();
+            };
+            panel.Controls.Add(clearHistory);
+        }
+
+        private void DrawHistoryEntry(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            var entry = (HistoryEntry)historyList.Items[e.Index];
+            var bounds = e.Bounds;
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            using (var fill = new SolidBrush(selected ? Color.FromArgb(40, 54, 72) : historyList.BackColor))
+                e.Graphics.FillRectangle(fill, bounds);
+            using (var pen = new Pen(Color.FromArgb(48, 60, 78)))
+                e.Graphics.DrawLine(pen, 8, bounds.Bottom - 1, bounds.Right - 8, bounds.Bottom - 1);
+
+            var line = new Rectangle(6, bounds.Top + 4, bounds.Width - 12, 34);
+            var flags = TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak;
+            using (var font = new Font("Segoe UI", 10, GraphicsUnit.Pixel))
+            using (var regular = new Font("Segoe UI", 14, GraphicsUnit.Pixel))
+            {
+                bool longText = TextRenderer.MeasureText(entry.Expression, regular).Width > line.Width;
+                TextRenderer.DrawText(e.Graphics, entry.Expression, longText ? font : regular,
+                    line, Color.LightSteelBlue, flags);
+            }
+            line.Y += 34;
+            using (var large = new Font("Segoe UI", 23, GraphicsUnit.Pixel))
+            using (var small = new Font("Segoe UI", 13, GraphicsUnit.Pixel))
+            {
+                bool compact = TextRenderer.MeasureText(entry.Result, large).Width > line.Width;
+                TextRenderer.DrawText(e.Graphics, entry.Result, compact ? small : large, line,
+                    e.Index == 0 ? mint : Color.White, flags);
+            }
+        }
+
         private void AddLabel(Label label, string text, int x, int y, int width, int height,
                               int size, Color color, ContentAlignment alignment)
         {
@@ -79,7 +167,14 @@ namespace Calculator
         private void HandleInput(string key)
         {
             engine.Press(key);
-            FitText(history, engine.Expression, 14);
+            if (historyList.Items.Count < engine.History.Count)
+            {
+                historyList.Items.Insert(0, engine.History[0]);
+                historyList.TopIndex = 0;
+                emptyHistory.Hide();
+                clearHistory.Show();
+            }
+            FitText(expression, engine.Expression, 14);
             FitText(result, engine.Display, 38);
         }
 

@@ -31,6 +31,27 @@ class Tests
         throw new Exception("Button test failed: " + keys);
     }
 
+    static void CheckHistory()
+    {
+        var engine = new CalculatorEngine();
+        foreach (char key in "17+8=C200+10%==C8÷0=C9√")
+            engine.Press(key.ToString());
+        if (engine.History.Count != 3 ||
+            engine.History[0].ToString() != "√(9) = 3" ||
+            engine.History[1].ToString() != "200 + 10% = 220" ||
+            engine.History[2].ToString() != "17 + 8 = 25")
+            throw new Exception("History order or formatting");
+        engine.Press("+");
+        engine.ClearHistory();
+        engine.Press("2");
+        engine.Press("=");
+        if (engine.History.Count != 1 || engine.Display != "5")
+            throw new Exception("Clearing history changed calculation");
+        if (new CalculatorEngine().History.Count != 0)
+            throw new Exception("History leaked between sessions");
+        Console.WriteLine("History checks passed.");
+    }
+
     [STAThread]
     static void Main()
     {
@@ -70,6 +91,7 @@ class Tests
         Check("9√8", "8");
         Console.WriteLine(passed + " calculation checks passed.");
 
+        CheckHistory();
         using (var form = new CalculatorForm())
         {
             form.StartPosition = FormStartPosition.Manual;
@@ -80,12 +102,25 @@ class Tests
             CheckButtons(form, "C200+10%=", "220");
             CheckButtons(form, "C7²", "49");
             CheckButtons(form, "C144√", "12");
+            var list = (ListBox)form.Controls.Find("HistoryList", true)[0];
+            var toggle = (Button)form.Controls.Find("ToggleHistory", true)[0];
+            if (list.Items.Count != 4) throw new Exception("Missing results");
+            toggle.PerformClick();
+            CheckButtons(form, "C7÷2=", "3,5");
+            toggle.PerformClick();
+            if (!list.Visible || list.Items.Count != 5) throw new Exception("History toggle");
+            list.Refresh();
             using (var image = new Bitmap(form.Width, form.Height))
             {
                 form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
                 image.Save("bin/preview.png");
             }
-            Console.WriteLine("4 button tests passed.");
+            ((Button)form.Controls.Find("ClearHistory", true)[0]).PerformClick();
+            if (list.Items.Count != 0) throw new Exception("Clear history button");
+            CheckButtons(form, "+2=", "5,5");
+            for (int i = 0; i < 10; i++) CheckButtons(form, "C1+2=", "3");
+            if (list.Items.Count != 11 || list.TopIndex != 0) throw new Exception("History scrolling");
+            Console.WriteLine("Button and history panel checks passed.");
         }
     }
 }

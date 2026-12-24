@@ -5,10 +5,9 @@
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
-The interface is in Turkish. Version 0.2 adds square root, square and
-percentage to the four basic operations.
+The interface is in Turkish. Version 0.3 adds a collapsible calculation history.
 
-![Calculator displaying the square root of 144](docs/calculator.png)
+![Calculator showing five calculations in the history panel](docs/calculator.png)
 
 ## Run on Windows
 
@@ -23,7 +22,16 @@ The script uses the .NET Framework C# compiler installed with Windows.
 Alternatively, open Calculator.csproj in Visual Studio with the .NET desktop
 workload and the .NET Framework 4.8 targeting pack.
 
-## New in v0.2
+## Calculation history (v0.3)
+
+- The panel shows successful calculations with the newest result first.
+  Chained calculations include intermediate results. Errors are skipped.
+- **Gizle** hides the panel. Click **Geçmiş** to reopen it.
+  Calculations continue to be recorded while the panel is hidden.
+- **C** resets the current calculation. **Geçmişi temizle** clears only the history.
+- Closing the window discards the history. No calculations are saved to disk.
+
+## Square root, square and percentage
 
 | Key | Keyboard | Example | Result |
 | --- | --- | --- | --- |
@@ -62,5 +70,5 @@ After building, run these commands in Command Prompt:
 bin\Tests.exe
 ```
 
-The tests exercise arithmetic, input editing, error recovery and button events.
+The tests exercise arithmetic, input editing, error recovery, history ordering, clearing and button events.
 They also render a preview to bin/preview.png.
