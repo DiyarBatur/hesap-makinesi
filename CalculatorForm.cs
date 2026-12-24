@@ -8,6 +8,7 @@ namespace Calculator
     public class CalculatorForm : Form
     {
         private readonly CalculatorEngine engine = new CalculatorEngine();
+        private readonly Label memoryLabel = new Label();
         private readonly Label result = new Label();
         private readonly Label expression = new Label();
         private readonly ListBox historyList = new ListBox();
@@ -21,7 +22,7 @@ namespace Calculator
 
         public CalculatorForm()
         {
-            Text = "Hesap Makinesi v0.4";
+            Text = "Hesap Makinesi v0.5";
             ClientSize = new Size(660, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -35,8 +36,21 @@ namespace Calculator
             theme.Click += delegate { ApplyTheme(!light); };
             Controls.Add(theme);
             CreateHistoryPanel();
-            AddLabel(expression, "", 20, 54, 328, 30, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
-            AddLabel(result, "0", 17, 85, 330, 72, 38, Color.White, ContentAlignment.MiddleRight);
+            AddLabel(expression, "", 20, 49, 328, 28, 14, Color.LightSteelBlue, ContentAlignment.MiddleRight);
+            AddLabel(result, "0", 17, 77, 330, 66, 38, Color.White, ContentAlignment.MiddleRight);
+
+            memoryLabel.Name = "MemoryValue";
+            AddLabel(memoryLabel, "Hafıza boş", 20, 142, 328, 22, 10, muted, ContentAlignment.MiddleLeft);
+            string[] memoryKeys = { "MC", "MR", "M+", "M−" };
+            string[] names = { "Hafızayı temizle", "Hafızayı getir", "Hafızaya ekle", "Hafızadan çıkar" };
+            for (int i = 0; i < memoryKeys.Length; i++)
+            {
+                var memoryKey = new KeyButton { Text = memoryKeys[i], AccessibleName = names[i] };
+                memoryKey.SetBounds(20 + i * 84, 169, 76, 38);
+                memoryKey.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+                memoryKey.Click += delegate(object sender, EventArgs args) { HandleInput(((Button)sender).Text); };
+                Controls.Add(memoryKey);
+            }
 
             string[] keys = {
                 "C", "⌫",
@@ -53,7 +67,7 @@ namespace Calculator
                 var button = new KeyButton();
                 button.Text = key;
                 button.AccessibleName = key == "⌫" ? "Son rakamı sil" : key == "C" ? "Temizle" : key;
-                button.SetBounds(20 + cell % 4 * 84, 168 + cell / 4 * 68, span * 84 - 8, 60);
+                button.SetBounds(20 + cell % 4 * 84, 215 + cell / 4 * 60, span * 84 - 8, 53);
                 button.Font = new Font(key == "⌫" ? "Segoe UI Symbol" : "Segoe UI", 19);
                 if (cell >= 4 && cell < 7)
                     button.AccessibleName = key == "√" ? "Karekök" : key == "x²" ? "Kare" : "Yüzde";
@@ -76,6 +90,7 @@ namespace Calculator
             title.ForeColor = historyTitle.ForeColor = accent;
             result.ForeColor = ForeColor;
             expression.ForeColor = emptyHistory.ForeColor = muted;
+            memoryLabel.ForeColor = engine.Memory.HasValue ? accent : muted;
             theme.Text = light ? "Koyu tema" : "Açık tema";
             Color normal = light ? Color.White : Color.FromArgb(36, 46, 64);
             clearHistory.Fill = normal;
@@ -89,6 +104,9 @@ namespace Calculator
                 button.ForeColor = ForeColor;
                 switch (button.Text)
                 {
+                    case "MC": case "MR": case "M+": case "M−":
+                        button.ForeColor = accent;
+                        break;
                     case "√": case "x²": case "%":
                         button.Fill = light ? Color.FromArgb(216, 222, 255) : Color.FromArgb(48, 55, 82);
                         button.ForeColor = light ? Color.FromArgb(62, 57, 148) : Color.FromArgb(194, 201, 255);
@@ -207,6 +225,11 @@ namespace Calculator
         private void HandleInput(string key)
         {
             engine.Press(key);
+            memoryLabel.ForeColor = engine.Memory.HasValue ? accent : muted;
+            if (engine.Memory.HasValue)
+                FitText(memoryLabel, "M   " + engine.Memory.Value.ToString("0.############################",
+                    System.Globalization.CultureInfo.GetCultureInfo("tr-TR")), 10);
+            else memoryLabel.Text = "Hafıza boş";
             if (historyList.Items.Count < engine.History.Count)
             {
                 historyList.Items.Insert(0, engine.History[0]);

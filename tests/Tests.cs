@@ -52,6 +52,46 @@ class Tests
         Console.WriteLine("History checks passed.");
     }
 
+    static void CheckMemory()
+    {
+        var engine = new CalculatorEngine();
+        engine.Press("0");
+        engine.Press("M+");
+        if (engine.Memory != 0m) throw new Exception("Stored zero");
+        foreach (string key in new[] { "1", ",", "5", "M+", "2", "M−", "C", "MR" })
+            engine.Press(key);
+        if (engine.Display != "-0,5" || engine.History.Count != 0) throw new Exception("Memory and C");
+        foreach (string key in new[] { "8", "÷", "MR", "=" }) engine.Press(key);
+        if (engine.Display != "-16") throw new Exception("Recall as operand");
+        engine.ClearHistory();
+        if (engine.Memory != -0.5m) throw new Exception("History cleared memory");
+        foreach (string key in new[] { "5", "+", "MC", "MR", "6", "=" }) engine.Press(key);
+        if (engine.Memory.HasValue || engine.Display != "11") throw new Exception("Empty memory");
+        foreach (string key in new[] { "8", "M+", "C", "1", "÷", "0", "=", "MR" }) engine.Press(key);
+        if (engine.Display != "8") throw new Exception("Recall after error");
+        engine.Press("MC");
+        foreach (char digit in "250000000000000") engine.Press(digit.ToString());
+        engine.Press("x²");
+        engine.Press("M+");
+        decimal? previous = engine.Memory;
+        engine.Press("M+");
+        if (engine.Memory != previous || engine.Display != "Hafıza sınırı aşıldı")
+            throw new Exception("Overflow changed memory");
+        if (new CalculatorEngine().Memory.HasValue) throw new Exception("Session isolation");
+        Console.WriteLine("Memory checks passed.");
+    }
+
+    static void PressButton(Form form, string caption)
+    {
+        foreach (Control control in form.Controls)
+            if (control is Button && control.Text == caption)
+            {
+                ((Button)control).PerformClick();
+                return;
+            }
+        throw new Exception("Button missing: " + caption);
+    }
+
     [STAThread]
     static void Main()
     {
@@ -92,6 +132,7 @@ class Tests
         Console.WriteLine(passed + " calculation checks passed.");
 
         CheckHistory();
+        CheckMemory();
         using (var form = new CalculatorForm())
         {
             form.StartPosition = FormStartPosition.Manual;
@@ -109,6 +150,9 @@ class Tests
             CheckButtons(form, "C7÷2=", "3,5");
             toggle.PerformClick();
             if (!list.Visible || list.Items.Count != 5) throw new Exception("History toggle");
+            PressButton(form, "M+");
+            var memory = form.Controls.Find("MemoryValue", true)[0];
+            if (memory.Text != "M   3,5") throw new Exception("Memory indicator");
             list.Refresh();
             using (var image = new Bitmap(form.Width, form.Height))
             {
@@ -125,6 +169,13 @@ class Tests
                 form.DrawToBitmap(image, new Rectangle(Point.Empty, form.Size));
                 image.Save("bin/light.png");
             }
+            PressButton(form, "M−");
+            if (memory.Text != "M   0") throw new Exception("Subtract in light theme");
+            PressButton(form, "C");
+            PressButton(form, "MR");
+            CheckButtons(form, "", "0");
+            PressButton(form, "MC");
+            if (memory.Text != "Hafıza boş") throw new Exception("Clear button");
             CheckButtons(form, "C5+", "5");
             toggle.PerformClick();
             theme.PerformClick();

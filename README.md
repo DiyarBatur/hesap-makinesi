@@ -5,9 +5,23 @@
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
-The interface is in Turkish. Version 0.4 adds a light theme alongside the original dark theme.
+The interface is in Turkish. Version 0.5 adds calculator memory in both themes.
 
 <img src="docs/calculator.png" alt="Dark theme" width="46%"> <img src="docs/light.png" alt="Light theme" width="46%">
+
+## Memory (v0.5)
+
+| Button | Action |
+| --- | --- |
+| M+ | Add the displayed value to memory. |
+| M− | Subtract the displayed value from memory. |
+| MR | Recall the stored value, including as the second operand. |
+| MC | Clear memory without changing the current calculation. |
+
+Try **25 → M+ → C → 10 → + → MR → =** to get **35**.
+The indicator distinguishes empty memory from a stored zero. Memory is local
+to the open window and survives clearing the display or history. Closing the
+window clears it. Memory actions do not create history entries.
 
 ## Themes (v0.4)
 
@@ -76,5 +90,5 @@ After building, run these commands in Command Prompt:
 bin\Tests.exe
 ```
 
-The tests exercise arithmetic, input editing, error recovery, history ordering, clearing and button events.
+The tests exercise arithmetic, input editing, error recovery, history, memory, theme switching and button events.
 They also render a preview to bin/preview.png.

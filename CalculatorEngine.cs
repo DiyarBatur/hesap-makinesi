@@ -48,6 +48,37 @@ namespace Calculator
         public string Display { get; private set; }
         public string Expression { get; private set; }
 
+        // null boş hafızayı, 0 ise kaydedilmiş sıfırı ifade eder.
+        public decimal? Memory { get; private set; }
+
+        private void RecallMemory()
+        {
+            if (!Memory.HasValue) return;
+            decimal ignored;
+            if (!decimal.TryParse(Display, NumberStyles.Number, Turkish, out ignored)) Clear();
+            Display = Memory.Value.ToString("0.############################", Turkish);
+            if (operation == null) Expression = "";
+            operandLabel = null;
+            waitingForNumber = false;
+            transformed = true;
+            finished = operation == null;
+        }
+
+        private void UpdateMemory(string key, decimal value)
+        {
+            decimal stored = Memory ?? 0m;
+            try
+            {
+                Memory = key == "M+" ? stored + value : stored - value;
+                // Sonraki rakam yeni bir giriş başlatır.
+                if (!waitingForNumber) transformed = true;
+            }
+            catch (OverflowException)
+            {
+                Display = "Hafıza sınırı aşıldı";
+            }
+        }
+
         public CalculatorEngine()
         {
             History = history.AsReadOnly();
@@ -69,12 +100,21 @@ namespace Calculator
         {
             if (key == "C") { Clear(); return; }
 
+            if (key == "MC") { Memory = null; return; }
+            if (key == "MR") { RecallMemory(); return; }
+
             decimal current;
             if (!decimal.TryParse(Display, NumberStyles.Number, Turkish, out current))
             {
                 // Hatadan sonra yeni bir sayı girilebilir.
                 Clear();
                 if (key.Length != 1 || (!char.IsDigit(key[0]) && key != ",")) return;
+            }
+
+            if (key == "M+" || key == "M−")
+            {
+                UpdateMemory(key, current);
+                return;
             }
 
             if (key == "⌫")
