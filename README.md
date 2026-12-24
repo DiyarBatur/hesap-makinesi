@@ -5,11 +5,17 @@
 [![GitHub stars](https://img.shields.io/github/stars/DiyarBatur/hesap-makinesi?style=for-the-badge)](https://github.com/DiyarBatur/hesap-makinesi/stargazers)
 
 A small Windows Forms calculator built with C# and .NET Framework 4.8.
-The interface is in Turkish. Version 0.5 adds calculator memory in both themes.
+Version 1.0.0 includes a Turkish interface, calculation history, memory
+controls and light and dark themes.
+
+[Download Calculator.exe for Windows](https://github.com/DiyarBatur/hesap-makinesi/releases/download/v1.0.0/Calculator.exe)
+
+Run the downloaded file on Windows with .NET Framework 4.8 or 4.8.1.
+No installer is needed. History and memory are cleared when you close the app.
 
 <img src="docs/calculator.png" alt="Dark theme" width="46%"> <img src="docs/light.png" alt="Light theme" width="46%">
 
-## Memory (v0.5)
+## Memory
 
 | Button | Action |
 | --- | --- |
@@ -23,13 +29,13 @@ The indicator distinguishes empty memory from a stored zero. Memory is local
 to the open window and survives clearing the display or history. Closing the
 window clears it. Memory actions do not create history entries.
 
-## Themes (v0.4)
+## Themes
 
 Click **Açık tema** or **Koyu tema**, or press **Ctrl + T**.
 Switching themes preserves the current calculation and history.
 The calculator starts in dark mode each time.
 
-## Run on Windows
+## Build from source on Windows
 
 Open a command prompt in the project directory and run:
 
@@ -42,7 +48,7 @@ The script uses the .NET Framework C# compiler installed with Windows.
 Alternatively, open Calculator.csproj in Visual Studio with the .NET desktop
 workload and the .NET Framework 4.8 targeting pack.
 
-## Calculation history (v0.3)
+## Calculation history
 
 - The panel shows successful calculations with the newest result first.
   Chained calculations include intermediate results. Errors are skipped.

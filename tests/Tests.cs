@@ -139,6 +139,8 @@ class Tests
             form.Location = new Point(-3000, -3000);
             form.ShowInTaskbar = false;
             form.Show();
+            if (!form.Text.EndsWith("v" + typeof(CalculatorForm).Assembly.GetName().Version.ToString(3)))
+                throw new Exception("Window version mismatch");
             CheckButtons(form, "17+8=", "25");
             CheckButtons(form, "C200+10%=", "220");
             CheckButtons(form, "C7²", "49");

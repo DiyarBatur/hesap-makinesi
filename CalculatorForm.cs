@@ -22,7 +22,7 @@ namespace Calculator
 
         public CalculatorForm()
         {
-            Text = "Hesap Makinesi v0.5";
+            Text = "Hesap Makinesi v" + typeof(CalculatorForm).Assembly.GetName().Version.ToString(3);
             ClientSize = new Size(660, 594);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
